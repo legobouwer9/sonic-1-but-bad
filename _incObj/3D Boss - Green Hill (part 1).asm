@@ -87,8 +87,6 @@ loc_177E6:
 		move.w	d0,obY(a0)
 		move.w	$30(a0),obX(a0)
 		addq.b	#2,$3F(a0)
-		cmpi.b	#4,ob2ndRout(a0)
-		ble.s	locret_1784A
 		cmpi.b	#8,ob2ndRout(a0)
 		bcc.s	locret_1784A
 		tst.b	obStatus(a0)

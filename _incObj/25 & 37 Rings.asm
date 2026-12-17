@@ -140,7 +140,7 @@ CollectRing:
 		cmpi.b	#$10,(v_gamemode).w
 		beq.s	+
 		jsr	(RandomNumber).l
-		andi.w	#1,d0
+		andi.w	#5,d0
 		bne.s	+
 		move.b	#id_ExplosionBomb,0(a0) ; change bomb into an explosion
 		move.b	#0,obRoutine(a0)

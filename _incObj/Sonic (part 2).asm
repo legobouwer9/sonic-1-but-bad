@@ -60,12 +60,14 @@ Sonic_Death:	; Routine 6
 
 
 GameOver:
-		move.w	(v_limitbtm2).w,d0
-		addi.w	#$100,d0
+		;move.w	(v_limitbtm2).w,d0
+		;addi.w	#$100,d0
+		move.w	$38(a0),d0
 		cmp.w	obY(a0),d0
 		bcc.w	locret_13900
 		move.w	#-$38,obVelY(a0)
 		addq.b	#2,obRoutine(a0)
+		move.b  #id_Shrink,obAnim(a0)
 		clr.b	(f_timecount).w	; stop time counter
 		addq.b	#1,(f_lifecount).w ; update lives counter
 		subq.b	#1,(v_lives).w	; subtract 1 from number of lives
@@ -104,6 +106,11 @@ locret_13900:
 ; ---------------------------------------------------------------------------
 
 Sonic_ResetLevel:; Routine 8
+		jsr	(SpeedToPos).l
+		bsr.w	Sonic_RecordPosition
+		bsr.w	Sonic_Animate
+		bsr.w	Sonic_LoadGfx
+		jsr	(DisplaySprite).l
 		tst.w	$3A(a0)
 		beq.s	locret_13914
 		subq.w	#1,$3A(a0)	; subtract 1 from time delay

@@ -28,6 +28,7 @@ Revision	  = 1
 
 ZoneCount	  = 6	; discrete zones are: GHZ, MZ, SYZ, LZ, SLZ, and SBZ
 
+DebugFlag     = 0
 ; ===========================================================================
 
 StartOfRom:
@@ -2001,6 +2002,7 @@ Pal_SBZ3SonWat:	binclude	"palette/Sonic - SBZ3 Underwater.bin"
 Pal_SSResult:	binclude	"palette/Special Stage Results.bin"
 Pal_Continue:	binclude	"palette/Special Stage Continue Bonus.bin"
 Pal_Ending:	binclude	"palette/Ending.bin"
+Pal_Sonic2:	binclude	"palette/Sonic2.bin"
 
 ; ---------------------------------------------------------------------------
 ; Subroutine to	wait for VBlank routines to complete
@@ -2105,8 +2107,11 @@ Sega_GotoTitle:
 ; ---------------------------------------------------------------------------
 
 GM_Title:
+		; disable this
+	if DebugFlag
 		move.w	#$101,(f_levselcheat).w
 		move.w	#$101,(f_debugmode).w
+	endif
 		move.b	#bgm_Stop,d0
 		bsr.w	PlaySound_Special ; stop music
 		bsr.w	ClearPLC
@@ -2797,13 +2802,13 @@ LevelMenuText:	if Revision=0
         dc.b    _C,_O,_P,_E,__,_Z,_O,_N,_E,__,__,__,__,__,__,__,__,__,__,__,__,__,__,_1  
         dc.b    __,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,_2  
         dc.b    __,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,_3  
-        dc.b    _S,_U,_N,_L,_I,_G,_H,_T,__,_Z,_O,_N,_E,__,__,__,__,__,__,__,__,__,__,_1  
+        dc.b    _L,_A,_C,_K,__,_O,_F,__,_L,_I,_G,_H,_T,__,_Z,_O,_N,_E,__,__,__,__,__,_1  
         dc.b    __,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,_2  
         dc.b    __,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,_3  
 		dc.b    _B,_A,_L,_A,_N,__,_C,_O,_M,_P,_A,_N,_Y,__,_Z,_O,_N,_E,__,__,__,__,__,_1  
         dc.b    __,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,_2  
         dc.b    __,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,_3  
-		dc.b    _M,_A,_D,__,_G,_E,_A,_R,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__,__
+		dc.b    _B,_A,_L,_A,_N,__,_Z,_O,_N,_E,__,__,__,__,__,__,__,__,__,__,__,__,__,__
 		dc.b    _S,_P,_E,_C,_I,_A,_L,__,_S,_T,_A,_G,_E,__,__,__,__,__,__,__,__,__,__,__
         dc.b    _S,_O,_U,_N,_D,__,_S,_E,_L,_E,_C,_T,__,__,__,__,__,__,__,__,__,__,__,__
 		
@@ -2923,8 +2928,15 @@ Level_ClrVars3:
 Level_LoadPal:
 		move.w	#30,(v_air).w
 		enable_ints
-		moveq	#palid_Sonic,d0
+
+		cmpi.b	#id_GHZ,(v_zone).w ; is level GHZ?
+		bne.s	+
+		moveq	#palid_Sonic2,d0
 		bsr.w	PalLoad2	; load Sonic's palette
+		bra.s	Level_GetBgm
++
+		moveq	#palid_Sonic,d0
+		bsr.w	PalLoad2	; load Sonic's palette		
 		cmpi.b	#id_LZ,(v_zone).w ; is level LZ?
 		bne.s	Level_GetBgm	; if not, branch
 
@@ -5668,7 +5680,7 @@ Map_Plat_Unused:include	"_maps/Platforms (unused).asm"
 Map_Plat_GHZ:	include	"_maps/Platforms (GHZ).asm"
 Map_Plat_SYZ:	include	"_maps/Platforms (SYZ).asm"
 Map_Plat_SLZ:	include	"_maps/Platforms (SLZ).asm"
-		include	"_incObj/19.asm"
+		include	"_incObj/19 GHZ Ball.asm"
 Map_GBall:	include	"_maps/GHZ Ball.asm"
 		include	"_incObj/1A Collapsing Ledge (part 1).asm"
 		include	"_incObj/53 Collapsing Floors.asm"
@@ -6051,15 +6063,21 @@ M_Card_MZ:		dc.b 4	; HELL
 		dc.b $F8, $05, $00, $26, $00	; L
 		dc.b $F8, $05, $00, $26, $10	; L
 		even
-M_Card_SLZ:	dc.b 8	;  GREEN HILL | SUNLIGHT
-		dc.b $F8, 5, 0, $3E, $80	; S
-		dc.b $F8, 5, 0, $46, $90	; U
-		dc.b $F8, 5, 0, $2E, $A0	; N
-		dc.b $F8, 5, 0, $26, $B0	; L
-		dc.b $F8, 1, 0, $20, $C0	; I
-		dc.b $F8, 5, 0, $18, $C8	; G
-		dc.b $F8, 5, 0, $1C, $D8	; H
-		dc.b $F8, 5, 0, $42, $E8	; T
+M_Card_SLZ:		dc.b 11	; LACK OF LIGHT
+		dc.b $F8, $05, $00, $26, $9C	; L
+		dc.b $F8, $05, $00, $00, $AC	; A
+		dc.b $F8, $05, $00, $08, $BC	; C
+		dc.b $F8, $05, $00, $22, $CC	; K
+						; space
+		dc.b $F8, $05, $00, $32, $EC	; O
+		dc.b $F8, $05, $00, $14, $FC	; F
+						; space
+		dc.b $F8, $05, $00, $26, $1C	; L
+		dc.b $F8, $01, $00, $20, $2C	; I
+		dc.b $F8, $05, $00, $18, $34	; G
+		dc.b $F8, $05, $00, $1C, $44	; H
+		dc.b $F8, $05, $00, $42, $54	; T
+		even
 		even
 M_Card_SYZ:	dc.b 4	;  SPRING YARD | COPE
 		dc.b $F8, 5, 0, 8, $80		; C
@@ -6111,15 +6129,12 @@ M_Card_Oval:	dc.b $D			; Oval
 		dc.b 4,	$C, 0, $7C, $EC
 		dc.b $C, 8, 0, $7C, $EC
 		even
-M_Card_FZ:	dc.b 8	;  FINAL | MAD GEAR
-		dc.b $F8, 5, 0, $2A, $CC	; M
-		dc.b $F8, 5, 0, 0, $DC		; A
-		dc.b $F8, 5, 0, $0C, $EC	; D
-		dc.b $F8, 0, 0, $56, $FC	; Space
-		dc.b $F8, 5, 0, $18, $C	; G
-		dc.b $F8, 5, 0, $10, $1C	; E
-		dc.b $F8, 5, 0, 0, $2C		; A
-		dc.b $F8, 5, 0, $3A, $3C	; R
+M_Card_FZ:	dc.b 5	; BALAN
+		dc.b $F8, $05, $00, $04, $D8	; B
+		dc.b $F8, $05, $00, $00, $E8	; A
+		dc.b $F8, $05, $00, $26, $F8	; L
+		dc.b $F8, $05, $00, $00, $08	; A
+		dc.b $F8, $05, $00, $2E, $18	; N
 		even
 
 Map_Over:	include	"_maps/Game Over.asm"
@@ -7109,9 +7124,9 @@ Sonic_MdNormal:
 	cmpi.b	#2,obAnim(a0)
 	beq.s	.End2
 	move.b	#1,(v_lives).w
-	move.b	#2,obAnim(a0)
-	move.w	#-$500,obVelY(a0)
-	move.w	#$100,obVelX(a0)
+	;move.b	#id_Leap2,obAnim(a0)
+	;move.w	#-$500,obVelY(a0)
+	;move.w	#$100,obVelX(a0)
 	btst	#0,obStatus(a0)
 	beq.s	.GotXVel
 	neg.w	obVelX(a0)
@@ -7138,6 +7153,7 @@ Sonic_MdJump:
 		bsr.w	Sonic_JumpHeight
 		bsr.w	Sonic_JumpDirection
 		bsr.w	Sonic_LevelBound
+		bsr.w	VoidEraJump
 		jsr	(ObjectFall).l
 		btst	#6,obStatus(a0)
 		beq.s	loc_12E5C
@@ -8895,6 +8911,8 @@ Nem_BallHog:	binclude	"artnem/Enemy Ball Hog.bin"
 Nem_Crabmeat:	binclude	"artnem/Enemy Crabmeat.bin"
 		even
 Nem_Buzz:	binclude	"artnem/Enemy Buzz Bomber.bin"
+		even
+Nem_Buzz2:	binclude	"artnem/Enemy Buzz Bomber2.bin"
 		even
 Nem_UnkExplode:	binclude	"artnem/Unused - Explosion.bin"
 		even

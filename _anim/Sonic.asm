@@ -5,8 +5,8 @@ Ani_Sonic:
 
 ptr_Walk:	dc.w SonAni_Walk-Ani_Sonic
 ptr_Run:	dc.w SonAni_Run-Ani_Sonic
-ptr_Roll:	dc.w SonAni_Leap2-Ani_Sonic
-ptr_Roll2:	dc.w SonAni_Leap2-Ani_Sonic
+ptr_Roll:	dc.w SonAni_Roll-Ani_Sonic
+ptr_Roll2:	dc.w SonAni_Roll2-Ani_Sonic
 ptr_Push:	dc.w SonAni_Push-Ani_Sonic
 ptr_Wait:	dc.w SonAni_Wait-Ani_Sonic
 ptr_Balance:	dc.w SonAni_Balance-Ani_Sonic

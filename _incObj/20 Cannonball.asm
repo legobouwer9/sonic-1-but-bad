@@ -41,7 +41,6 @@ Cbal_Bounce:	; Routine 2
 
 		add.w	d1,obY(a0)
 		move.w	#-$300,obVelY(a0) ; bounce
-		bsr.w	loc_38A58
 		tst.b	d3
 		beq.s	Cbal_ChkExplode
 		bmi.s	loc_8CA4
@@ -61,6 +60,7 @@ Cbal_ChkExplode:
 		bpl.s	Cbal_Animate	; if time is > 0, branch
 
 Cbal_Explode:
+		bsr.w	loc_38A58
 		_move.b	#id_MissileDissolve,0(a0)
 		_move.b	#id_ExplosionBomb,0(a0)	; change object	to an explosion	($3F)
 		move.b	#0,obRoutine(a0) ; reset routine counter

@@ -101,7 +101,11 @@ Sonic_Duck:
 		bra.s	loc_12FC2
 ; ===========================================================================
 sonicfuckingdies:
-	;move.b	#6,obRoutine(a0)
+	tst.w	obVelX(a0)
+	beq.s	+
+	move.b	#6,obRoutine(a0)
+	rts
++
 	move.b	#fr_Wait2,obFrame(a0)
 	rts
 
